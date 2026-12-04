@@ -1,0 +1,13 @@
+{"v":5,"createdOnFiles":{"v":1,"at":"2026-12-04T18:45:35Z"},"lists":"css","format":{"v":1,"shared":["project/deck.css"]},
+"title":"Le dîner des philosophes en microservices — soutenance",
+"cover":"cover",
+"order":["cover","probleme","architecture","moniteur","naif","verrou","jetons","preuves","trace","resultats","zookeeper","tests","masterworker","benchmark","devops","conclusion"],
+"sections":{
+ "s1":{"description":"Étudiant A : le problème, le moniteur et les solutions centralisées (sections 1 à 3.2).","start":"cover"},
+ "s2":{"description":"Étudiant B : le protocole distribué à jetons et la comparaison avec ZooKeeper (sections 3.3 et 3.4).","start":"jetons"},
+ "s3":{"description":"Étudiant C : tests, Master–Worker et DevOps (sections 4 à 6), puis conclusion.","start":"tests"}},
+"faces":{
+ "space-grotesk":{"family":"Space Grotesk","href":"https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap"},
+ "inter":{"family":"Inter","href":"https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap"},
+ "jetbrains-mono":{"family":"JetBrains Mono","href":"https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap"}},
+"designSystems":[]}

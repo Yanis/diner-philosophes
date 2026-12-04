@@ -1,0 +1,10 @@
+<section id="preuves">
+<p class="eyebrow">Étudiant B · Pourquoi ça marche</p>
+<h2>Trois propriétés, trois arguments</h2>
+<div class="cards" style="flex:1">
+<div class="card good"><p class="tag">Sûreté</p><p>Un jeton par fourchette, retiré <b>avant</b> l’envoi. On ne mange qu’en tenant les deux : deux voisins ne peuvent pas manger ensemble.</p></div>
+<div class="card good"><p class="tag">Pas d’interblocage</p><p>L’ordre (ts, id) est total. La demande la plus ancienne reçoit tous ses jetons (R3) : il n’y a pas de cycle d’attente.</p></div>
+<div class="card good"><p class="tag">Pas de famine</p><p>Une demande ne fait que vieillir : elle finit par devenir la plus ancienne, donc servie.</p></div>
+</div>
+<aside>Être prêt à répondre : que se passe-t-il si un jeton est perdu ? Retransmission sans limite côté envoi, et rattrapage par RELEASE. Et si un philosophe tombe ? Toute la table finit par bloquer (attente en tête de file) : limite connue, ZooKeeper la traite avec ses nœuds éphémères.</aside>
+</section>

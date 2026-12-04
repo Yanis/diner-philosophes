@@ -1,0 +1,12 @@
+<section id="jetons" class="dark">
+<p class="eyebrow">Étudiant B · Section 3.3</p>
+<h2>Protocole à jetons : chaque fourchette est un jeton qui circule</h2>
+<div style="display:flex;flex-direction:column;gap:22px">
+<div class="step"><p class="n">R1</p><p style="color:#F7F5F0">Avoir faim = diffuser une demande REQUEST(ts de Lamport, fourchettes voulues).</p></div>
+<div class="step"><p class="n">R2</p><p style="color:#F7F5F0">On mange quand on détient les deux jetons ; on ne cède rien pendant le repas.</p></div>
+<div class="step"><p class="n">R3</p><p style="color:#F7F5F0">Le détenteur cède un jeton inutilisé à la demande <b>la plus ancienne</b>, même s’il attend lui-même.</p></div>
+<div class="step"><p class="n">R4</p><p style="color:#F7F5F0">Chaque jeton a un numéro de génération : un doublon est ignoré.</p></div>
+<div class="step"><p class="n">R5</p><p style="color:#F7F5F0">Sans réponse, on retransmet avec un délai croissant ; RELEASE en fin de repas.</p></div>
+</div>
+<aside>Étudiant B prend la parole. Au départ, P_i détient le jeton de la fourchette F_i. Aucun superviseur : uniquement des messages HTTP entre philosophes. R3 est la règle clé.</aside>
+</section>

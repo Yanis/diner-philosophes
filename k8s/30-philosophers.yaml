@@ -1,0 +1,38 @@
+# Les philosophes : un StatefulSet donne des noms STABLES philosopher-0 … philosopher-4,
+# joignables via le service "headless" : http://philosopher-3.philosopher:8080
+# Chaque pod déduit son identifiant de son nom (PHILO_ID_FROM_HOSTNAME=true).
+apiVersion: v1
+kind: Service
+metadata: { name: philosopher, namespace: diner }
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true   # les pairs doivent se joindre même pendant le démarrage
+  selector: { app: philosopher }
+  ports: [{ port: 8080 }]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: philosopher, namespace: diner }
+spec:
+  serviceName: philosopher
+  replicas: 5
+  podManagementPolicy: Parallel
+  selector: { matchLabels: { app: philosopher } }
+  template:
+    metadata:
+      labels: { app: philosopher }
+      annotations: { prometheus.io/scrape: "true", prometheus.io/path: /actuator/prometheus, prometheus.io/port: "8080" }
+    spec:
+      containers:
+        - name: philosopher
+          image: diner/philosopher-service:latest
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 8080 }]
+          envFrom: [{ configMapRef: { name: diner-config } }]
+          env:
+            - { name: PHILO_ID_FROM_HOSTNAME, value: "true" }
+            - { name: PHILO_MODE, value: "SPOILED" }
+            - { name: EVENTS_TRANSPORT, value: "kafka" }
+          resources: { requests: { cpu: 100m, memory: 256Mi }, limits: { memory: 512Mi } }
+          readinessProbe: { httpGet: { path: /actuator/health/readiness, port: 8080 }, initialDelaySeconds: 10, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /actuator/health/liveness, port: 8080 }, initialDelaySeconds: 30, periodSeconds: 10 }

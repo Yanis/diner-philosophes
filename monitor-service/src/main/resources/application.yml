@@ -1,0 +1,44 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: monitor-service
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    consumer:
+      group-id: monitor
+      auto-offset-reset: latest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "fr.master.philo.common"
+        spring.json.value.default.type: fr.master.philo.common.PhilosopherEvent
+        spring.json.use.type.headers: false
+
+monitor:
+  philosopher-count: ${PHILO_COUNT:5}
+  # %d est remplace par l'identifiant du philosophe
+  philosopher-url-pattern: ${PHILO_URL_PATTERN:http://localhost:900%d}
+  supervisor-url: ${SUPERVISOR_URL:http://localhost:8081}
+  deadlock-threshold-ms: 4000
+  kafka:
+    enabled: ${KAFKA_ENABLED:false}
+    topic: philo-events
+  embedded-zookeeper:
+    enabled: ${EMBEDDED_ZK:false}
+    port: 2181
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+logging:
+  pattern:
+    console: "%d{HH:mm:ss.SSS} %-5level [monitor] %logger{0} - %msg%n"

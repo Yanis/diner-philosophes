@@ -1,0 +1,11 @@
+<section id="masterworker" class="alt">
+<p class="eyebrow">Étudiant C · Section 5</p>
+<h2>Master–Worker : degrés et accessibilité d’un graphe</h2>
+<div style="display:flex;flex-direction:column;gap:24px">
+<div class="step"><p class="n">1</p><p><b>Partition</b> : le sommet v appartient au worker v mod P.</p></div>
+<div class="step"><p class="n">2</p><p><b>Pas de double comptage</b> : chaque arête est comptée par le seul propriétaire de son sommet ; fusion avec putIfAbsent.</p></div>
+<div class="step"><p class="n">3</p><p><b>Pannes</b> : une tâche sans réponse est réassignée à un autre worker ; résultat vérifié.</p></div>
+<div class="step"><p class="n">4</p><p><b>Accessibilité</b> : parcours en largeur par rondes synchrones (BSP), 32 rondes sur notre graphe.</p></div>
+</div>
+<aside>Démo : panneau Master–Worker, bouton Degrés, puis mettre le Worker 2 en panne et relancer : la tâche est réassignée et le résultat reste identique. P0 joue le Master, P1 à P4 les Workers.</aside>
+</section>

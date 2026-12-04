@@ -1,0 +1,18 @@
+<section id="moniteur">
+<p class="eyebrow">Étudiant A · Section 1</p>
+<h2>Le moniteur ordonne les événements avec des horloges de Lamport</h2>
+<div class="row" style="flex:1">
+<div class="grow" style="display:flex;flex-direction:column;gap:24px">
+<div class="step"><p class="n">1</p><p>Chaque philosophe a une horloge locale : <b>+1</b> à chaque événement.</p></div>
+<div class="step"><p class="n">2</p><p>À la réception : horloge = max(locale, reçue) + 1.</p></div>
+<div class="step"><p class="n">3</p><p>Ordre total : on trie par (estampille, identifiant).</p></div>
+<div class="step"><p class="n">4</p><p>Sur cet ordre, le moniteur détecte : fourchette partagée, interblocage suspect, indice d’équité de Jain.</p></div>
+</div>
+<pre class="code" style="width:640px;align-self:center">HUNGRY  P2  ts=41
+EATING  P2  ts=44
+HUNGRY  P3  ts=45
+DONE    P2  ts=52
+EATING  P3  ts=55   ← après DONE P2</pre>
+</div>
+<aside>Pourquoi pas l’heure système : les horloges des machines dérivent, l’ordre ne serait pas fiable. Lamport garantit que si A cause B, alors ts(A) &lt; ts(B). L’indice de Jain vaut 1 quand tout le monde a mangé autant.</aside>
+</section>

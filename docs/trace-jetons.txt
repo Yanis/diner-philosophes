@@ -1,0 +1,24 @@
+19:39:28.388 [P2] [L=2648] JETON F2 cédé à P1 (sa demande ts=2621 est la plus ancienne)
+19:39:28.388 [P2] [L=2649] JETON F3 cédé à P3 (sa demande ts=2638 est la plus ancienne)
+19:39:28.389 [P1] [L=2649] JETON F2 reçu de P2 (génération 165)
+19:39:28.389 [P3] [L=2650] JETON F3 reçu de P2 (génération 166)
+19:39:28.389 [P3] [L=2651] MANGE avec [3, 4] (jetons : {3=166, 4=165})
+19:39:28.390 [P1] [L=2650] MANGE avec [1, 2] (jetons : {1=166, 2=165})
+19:39:28.414 [P2] [L=2651] REQUEST diffusée pour [2, 3] 
+19:39:28.416 [P4] [L=2653] REQUEST diffusée pour [0, 4] 
+19:39:28.448 [P1] [L=2656] RELEASE diffusé (demande 2621)
+19:39:28.448 [P1] [L=2657] JETON F1 cédé à P0 (sa demande ts=2641 est la plus ancienne)
+19:39:28.448 [P1] [L=2658] JETON F2 cédé à P2 (sa demande ts=2651 est la plus ancienne)
+19:39:28.450 [P2] [L=2659] JETON F2 reçu de P1 (génération 166)
+19:39:28.453 [P0] [L=2658] JETON F1 reçu de P1 (génération 167)
+19:39:28.453 [P0] [L=2659] MANGE avec [0, 1] (jetons : {0=166, 1=167})
+19:39:28.470 [P3] [L=2659] RELEASE diffusé (demande 2638)
+19:39:28.471 [P3] [L=2660] JETON F3 cédé à P2 (sa demande ts=2651 est la plus ancienne)
+19:39:28.471 [P3] [L=2661] JETON F4 cédé à P4 (sa demande ts=2653 est la plus ancienne)
+19:39:28.472 [P2] [L=2661] JETON F3 reçu de P3 (génération 167)
+19:39:28.472 [P2] [L=2662] MANGE avec [2, 3] (jetons : {2=166, 3=167})
+19:39:28.472 [P4] [L=2662] JETON F4 reçu de P3 (génération 166)
+19:39:28.475 [P1] [L=2662] REQUEST diffusée pour [1, 2] 
+19:39:28.478 [P3] [L=2665] REQUEST diffusée pour [3, 4] 
+19:39:28.523 [P4] [L=2670] JETON F0 reçu de P0 (génération 167)
+19:39:28.524 [P4] [L=2672] MANGE avec [0, 4] (jetons : {0=167, 4=166})

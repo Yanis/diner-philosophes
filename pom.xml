@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- Projet parent : Spring Boot fournit les versions cohérentes de toutes les dépendances -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.5.16</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>fr.master.philo</groupId>
+    <artifactId>diner-philosophes</artifactId>
+    <version>1.0.0</version>
+    <packaging>pom</packaging>
+    <name>Diner des philosophes en microservices</name>
+
+    <modules>
+        <module>common</module>
+        <module>monitor-service</module>
+        <module>supervisor-service</module>
+        <module>philosopher-service</module>
+    </modules>
+
+    <properties>
+        <java.version>21</java.version>
+        <curator.version>5.7.1</curator.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>fr.master.philo</groupId>
+                <artifactId>common</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <!-- Apache Curator : client ZooKeeper de haut niveau (recettes de verrous) -->
+            <dependency>
+                <groupId>org.apache.curator</groupId>
+                <artifactId>curator-recipes</artifactId>
+                <version>${curator.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.curator</groupId>
+                <artifactId>curator-test</artifactId>
+                <version>${curator.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+</project>

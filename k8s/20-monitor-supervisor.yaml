@@ -1,0 +1,69 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: diner-config, namespace: diner }
+data:
+  PHILO_COUNT: "5"
+  PHILO_URL_PATTERN: "http://philosopher-%d.philosopher:8080"
+  MONITOR_URL: "http://monitor:8080"
+  SUPERVISOR_URL: "http://supervisor:8080"
+  ZK_CONNECT: "zookeeper:2181"
+  KAFKA_BOOTSTRAP: "kafka:9092"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: monitor, namespace: diner }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: monitor } }
+  template:
+    metadata:
+      labels: { app: monitor }
+      annotations: { prometheus.io/scrape: "true", prometheus.io/path: /actuator/prometheus, prometheus.io/port: "8080" }
+    spec:
+      containers:
+        - name: monitor
+          image: diner/monitor-service:latest
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 8080 }]
+          envFrom: [{ configMapRef: { name: diner-config } }]
+          env: [{ name: KAFKA_ENABLED, value: "true" }]
+          resources: { requests: { cpu: 100m, memory: 256Mi }, limits: { memory: 512Mi } }
+          # Kubernetes redémarre le conteneur si liveness échoue, et ne lui envoie pas de trafic tant que readiness échoue
+          readinessProbe: { httpGet: { path: /actuator/health/readiness, port: 8080 }, initialDelaySeconds: 10, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /actuator/health/liveness, port: 8080 }, initialDelaySeconds: 30, periodSeconds: 10 }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: monitor, namespace: diner }
+spec:
+  type: NodePort
+  selector: { app: monitor }
+  ports: [{ port: 8080, nodePort: 30080 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: supervisor, namespace: diner }
+spec:
+  replicas: 1   # le superviseur est un point central (et un point unique de défaillance) : 1 seule instance
+  selector: { matchLabels: { app: supervisor } }
+  template:
+    metadata:
+      labels: { app: supervisor }
+      annotations: { prometheus.io/scrape: "true", prometheus.io/path: /actuator/prometheus, prometheus.io/port: "8080" }
+    spec:
+      containers:
+        - name: supervisor
+          image: diner/supervisor-service:latest
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 8080 }]
+          envFrom: [{ configMapRef: { name: diner-config } }]
+          resources: { requests: { cpu: 100m, memory: 256Mi }, limits: { memory: 512Mi } }
+          readinessProbe: { httpGet: { path: /actuator/health/readiness, port: 8080 }, initialDelaySeconds: 10, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /actuator/health/liveness, port: 8080 }, initialDelaySeconds: 30, periodSeconds: 10 }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: supervisor, namespace: diner }
+spec:
+  selector: { app: supervisor }
+  ports: [{ port: 8080 }]

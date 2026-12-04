@@ -1,0 +1,12 @@
+<section id="tests">
+<p class="eyebrow">Étudiant C · Section 4</p>
+<h2>57 tests, du plus petit au plus réaliste</h2>
+<div class="cards">
+<div class="card"><p class="tag">Unitaires</p><p>JUnit 5 + Mockito : le réseau est un mock, on vérifie chaque message envoyé.</p></div>
+<div class="card"><p class="tag">Intégration</p><p>3 vrais microservices en HTTP, Kafka embarqué, ZooKeeper embarqué.</p></div>
+<div class="card"><p class="tag">Concurrence</p><p>Réseau simulé : délais aléatoires, 5 philosophes, des milliers de repas sans violation.</p></div>
+<div class="card"><p class="tag">Résilience</p><p>30 % de messages perdus, philosophe coupé du réseau puis reconnecté.</p></div>
+</div>
+<p class="lead">Les tests testent-ils vraiment ? On a <b>volontairement cassé</b> le protocole (supprimer R3, la déduplication…) : les tests ont échoué à chaque fois.</p>
+<aside>Étudiant C prend la parole. Commande : ./mvnw verify, environ 35 secondes. Le test de mutation montre que les tests ne passent pas « par hasard ».</aside>
+</section>

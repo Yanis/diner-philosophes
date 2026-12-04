@@ -1,0 +1,13 @@
+<section id="resultats">
+<p class="eyebrow">Démo en direct · 5 philosophes, rythme rapide, 15 s par mode</p>
+<h2>Résultats mesurés</h2>
+<table>
+<tr><th>Mode</th><th>Section</th><th>Violations</th><th>Équité (Jain)</th><th>Attente max</th></tr>
+<tr><td>Superviseur naïf</td><td>2</td><td class="bad">161</td><td>—</td><td>—</td></tr>
+<tr><td>Paire sans verrou</td><td>3.1</td><td class="bad">157</td><td>—</td><td>—</td></tr>
+<tr><td>Paire avec verrou</td><td>3.2</td><td class="good">0</td><td class="num">—</td><td class="num">1,7 s</td></tr>
+<tr><td>Jetons distribués</td><td>3.3</td><td class="good">0</td><td class="num">1,000</td><td class="num">0,26 s</td></tr>
+<tr><td>ZooKeeper (Curator)</td><td>3.4</td><td class="good">0</td><td class="num">0,995</td><td class="num">0,5 s</td></tr>
+</table>
+<aside>Ouvrir http://localhost:8080 et dérouler : Gâtés, Rythme rapide, Naïf (le compteur monte), Paire sans verrou, Paire avec verrou, Jetons (repas égaux, file des demandes visible), ZooKeeper. Les chiffres varient d’une exécution à l’autre, l’ordre de grandeur reste le même.</aside>
+</section>

@@ -1,0 +1,62 @@
+server:
+  port: ${PORT:9000}
+  tomcat:
+    threads:
+      max: 50
+
+spring:
+  application:
+    name: philosopher-service
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.add.type.headers: false
+        # Si Kafka est en panne, ne pas bloquer le philosophe plus de 2 s (défaut : 60 s)
+        max.block.ms: 2000
+        delivery.timeout.ms: 3000
+        request.timeout.ms: 1500
+
+philo:
+  id: ${PHILO_ID:0}
+  # Kubernetes (StatefulSet) : l'identifiant est deduit du nom du pod "philosopher-3" -> 3
+  id-from-hostname: ${PHILO_ID_FROM_HOSTNAME:false}
+  count: ${PHILO_COUNT:5}
+  # Adresse des autres philosophes : %d est remplace par leur identifiant
+  peer-url-pattern: ${PHILO_URL_PATTERN:http://localhost:900%d}
+  mode: ${PHILO_MODE:SPOILED}
+  # NEIGHBOURS : fourchettes i et i+1 ; RANDOM : deux fourchettes quelconques (section 3.3)
+  fork-choice: ${FORK_CHOICE:NEIGHBOURS}
+  think-min-ms: ${THINK_MIN_MS:500}
+  think-max-ms: ${THINK_MAX_MS:1500}
+  eat-min-ms: ${EAT_MIN_MS:500}
+  eat-max-ms: ${EAT_MAX_MS:1500}
+  monitor-url: ${MONITOR_URL:http://localhost:8080}
+  supervisor-url: ${SUPERVISOR_URL:http://localhost:8081}
+  zookeeper-connect: ${ZK_CONNECT:localhost:2181}
+  # http | kafka | none
+  events-transport: ${EVENTS_TRANSPORT:http}
+  events-topic: philo-events
+  # Protocole a jetons : delai avant de rediffuser une demande restee sans reponse
+  retransmit-ms: ${RETRANSMIT_MS:1000}
+  master-id: 0
+  autostart: ${PHILO_AUTOSTART:true}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: philosopher-service
+
+logging:
+  pattern:
+    console: "%d{HH:mm:ss.SSS} %-5level [P${PHILO_ID:?}] %logger{0} - %msg%n"

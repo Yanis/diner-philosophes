@@ -1,0 +1,14 @@
+<section id="zookeeper" class="alt">
+<p class="eyebrow">Étudiant B · Section 3.4</p>
+<h2>Jetons maison ou ZooKeeper ?</h2>
+<table>
+<tr><th></th><th>Jetons (3.3)</th><th>ZooKeeper (3.4)</th></tr>
+<tr><td>Infrastructure</td><td>aucune</td><td>un cluster ZooKeeper à faire tourner</td></tr>
+<tr><td>Code</td><td>≈ 400 lignes, à prouver nous-mêmes</td><td>≈ 60 lignes, verrous Curator éprouvés</td></tr>
+<tr><td>Panne d’un philosophe</td><td>la table finit par bloquer</td><td>nœud éphémère supprimé : verrou libéré</td></tr>
+<tr><td>Interblocage</td><td>ordre de Lamport</td><td>prise dans l’ordre croissant des fourchettes</td></tr>
+<tr><td>Mesures</td><td>équité 1,000 · 0,26 s</td><td>équité 0,995 · 0,5 s</td></tr>
+</table>
+<p>En production, on choisirait ZooKeeper ; le protocole à jetons montre qu’on comprend ce qu’il fait pour nous.</p>
+<aside>Fin de la partie B, transition vers C : comment on s’est assurés que tout cela est correct.</aside>
+</section>

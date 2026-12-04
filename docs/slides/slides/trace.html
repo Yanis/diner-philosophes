@@ -1,0 +1,16 @@
+<section id="trace" class="alt">
+<p class="eyebrow">Étudiant B · Trace réelle et amélioration</p>
+<h2>Un aller-retour inutile, repéré dans les traces et supprimé</h2>
+<div class="row" style="flex:1;align-items:center">
+<pre class="code grow" style="font-size:22px">P2 → P0  TOKEN F1 gen=7
+P0       « P2 attend encore F1 ? » → renvoi
+P0 → P2  TOKEN F1 gen=8       ← inutile
+P2 → P0  RELEASE ts=3         (arrivé trop tard)
+
+correctif : le jeton transporte senderDoneTs
+→ P0 sait que la demande ts=3 est déjà servie</pre>
+<div style="width:500px;display:flex;flex-direction:column;gap:16px">
+<p class="big blue" style="font-size:96px;white-space:nowrap">3,1 → 2,0</p><p>jetons échangés par repas</p>
+</div></div>
+<aside>Montrer docs/trace-jetons.txt si on a le temps. Le test unitaire jetonAvantRelease protège ce cas. 2 jetons par repas est le minimum : il faut bien recevoir deux fourchettes.</aside>
+</section>

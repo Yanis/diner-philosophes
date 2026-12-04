@@ -1,0 +1,15 @@
+<section id="naif" class="alt">
+<p class="eyebrow">Étudiant A · Sections 2 et 3.1</p>
+<h2>Le superviseur naïf : « vérifier puis prendre » n’est pas atomique</h2>
+<div class="row" style="flex:1;align-items:center">
+<pre class="code grow">P1 : GET  /forks/2/available → true
+P2 : GET  /forks/2/available → true
+P1 : POST /forks/2/acquire
+P2 : POST /forks/2/acquire   ← même fourchette !</pre>
+<div style="width:520px;display:flex;flex-direction:column;gap:28px">
+<div><p class="big red">161</p><p>violations en 15 s (naïf)</p></div>
+<div><p class="big red">157</p><p>violations en 15 s (paire, sans verrou)</p></div>
+</div></div>
+<p>Cinq défauts prouvés par des tests : course TOCTOU, interblocage (chacun tient sa gauche), point unique de panne, pas d’équité, goulot d’étranglement.</p>
+<aside>TOCTOU = time of check to time of use. Prendre les deux fourchettes d’un coup (3.1) ne suffit pas : Tomcat traite les requêtes sur plusieurs threads, qui se doublent entre la vérification et la réservation.</aside>
+</section>

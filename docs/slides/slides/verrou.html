@@ -1,0 +1,19 @@
+<section id="verrou">
+<p class="eyebrow">Étudiant A · Section 3.2</p>
+<h2>Avec une section critique : correct, mais centralisé</h2>
+<div class="row" style="flex:1;align-items:center">
+<pre class="code grow">lock.lock();
+try {
+    if (libre(a) &amp;&amp; libre(b)) {   // tout
+        prendre(a); prendre(b);     // ou rien
+        return true;
+    }
+    return false;
+} finally { lock.unlock(); }</pre>
+<div style="width:560px;display:flex;flex-direction:column;gap:28px">
+<div><p class="big green">0</p><p>violation</p></div>
+<div><p class="big">1,7 s</p><p>d’attente maximale</p></div>
+</div></div>
+<p>Le « tout ou rien » casse la condition de Coffman « attente en tenant » : plus d’interblocage. Mais le superviseur reste un point unique de panne et un goulot.</p>
+<aside>Transition vers B : pour supprimer le superviseur, il faut que les philosophes se mettent d’accord entre eux. C’est le protocole à jetons.</aside>
+</section>

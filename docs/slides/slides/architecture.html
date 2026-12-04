@@ -1,0 +1,22 @@
+<section id="architecture" class="alt">
+<p class="eyebrow">Étudiant A · Architecture</p>
+<h2>Quatre modules Maven, sept processus</h2>
+<div class="row" style="flex:1;align-items:center">
+<pre class="code grow" style="font-size:22px">              ┌───────────────────────────┐
+ navigateur ─▶│ monitor-service   :8080   │  tableau de bord,
+              │ historique Lamport        │  violations,
+              └─────────▲─────────────────┘  pilotage des modes
+          événements HTTP │ ou Kafka
+   ┌──────┬──────┬──────┴┬──────┬──────┐
+   P0 ◀─▶ P1 ◀─▶ P2 ◀─▶ P3 ◀─▶ P4        philosopher-service ×5
+   (Master)  (Workers)                    jetons échangés en HTTP
+   │ sections 2–3.2         │ section 3.4
+ supervisor-service :8081   ZooKeeper :2181</pre>
+<div style="width:560px;display:flex;flex-direction:column;gap:20px">
+<div class="step"><p class="n">1</p><p><b>common</b> : événements, modes, horloge de Lamport</p></div>
+<div class="step"><p class="n">2</p><p><b>monitor</b> : observe, ne décide rien</p></div>
+<div class="step"><p class="n">3</p><p><b>supervisor</b> : fourchettes centralisées</p></div>
+<div class="step"><p class="n">4</p><p><b>philosopher</b> : la boucle + une stratégie (patron Strategy)</p></div>
+</div></div>
+<aside>Le changement de mode se fait en 3 phases : arrêter tous les philosophes, remettre le superviseur à zéro, redémarrer dans le nouveau mode avec une nouvelle époque. Les messages d’une ancienne époque sont ignorés.</aside>
+</section>

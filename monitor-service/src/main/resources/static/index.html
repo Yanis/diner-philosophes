@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dîner des philosophes — tableau de bord</title>
+<style>
+  :root {
+    --bg: #f6f5f1; --panel: #ffffff; --ink: #1d232b; --muted: #6b7380; --line: #e3e1da;
+    --think: #8a94a6; --hungry: #d98a1c; --eat: #2f8f5b; --bad: #c8382f; --accent: #2b5ea7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
+  header { padding: 18px 28px 10px; display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; }
+  h1 { font-size: 20px; margin: 0; font-weight: 650; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; font-weight: 600; }
+  .sub { color: var(--muted); }
+  .modes { padding: 0 28px 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .modes button { border: 1px solid var(--line); background: var(--panel); padding: 8px 12px; border-radius: 8px; cursor: pointer; font: inherit; text-align: left; }
+  .modes button small { display: block; color: var(--muted); font-size: 11px; }
+  .modes button.active { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  main { display: grid; grid-template-columns: 430px 1fr; gap: 16px; padding: 0 28px 28px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .kpi .v { font-size: 26px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .kpi .l { color: var(--muted); font-size: 12px; }
+  .kpi.bad { border-color: var(--bad); }
+  .kpi.bad .v { color: var(--bad); }
+  .banner { display: none; background: var(--bad); color: #fff; padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 500; font-size: 12px; }
+  .st { display: inline-block; padding: 1px 8px; border-radius: 10px; color: #fff; font-size: 12px; }
+  .st.THINKING { background: var(--think); } .st.HUNGRY { background: var(--hungry); } .st.EATING { background: var(--eat); } .st.STOPPED { background: #bbb; }
+  .history { font: 12px/1.6 ui-monospace, Menlo, monospace; max-height: 300px; overflow: auto; }
+  .history div:nth-child(odd) { background: #faf9f6; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .legend { display: flex; gap: 14px; color: var(--muted); font-size: 12px; margin-top: 6px; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+  .graph-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .graph-actions button, .graph-actions select, .graph-actions input { font: inherit; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+  pre { background: #faf9f6; border: 1px solid var(--line); border-radius: 8px; padding: 10px; max-height: 340px; overflow: auto; font-size: 12px; margin: 0; white-space: pre-wrap; }
+  .viol { color: var(--bad); font-size: 12px; }
+  svg text { font-family: inherit; }
+  .pace { font: inherit; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+  .pace.active { border-color: var(--accent); color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Le dîner des philosophes en microservices</h1>
+  <span class="sub" id="modeLabel">mode : —</span>
+  <span style="margin-left:auto" class="sub">Rythme :
+    <button class="pace active" id="paceNormal" onclick="pace('normal')">normal</button>
+    <button class="pace" id="paceFast" onclick="pace('fast')">rapide (forte contention)</button>
+  </span>
+</header>
+
+<div class="modes" id="modes"></div>
+
+<main>
+  <section>
+    <div class="panel">
+      <h2>La table</h2>
+      <svg id="table" viewBox="0 0 400 400" width="100%"></svg>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--think)"></span>pense</span>
+        <span><span class="dot" style="background:var(--hungry)"></span>a faim</span>
+        <span><span class="dot" style="background:var(--eat)"></span>mange</span>
+        <span><span class="dot" style="background:var(--bad)"></span>fourchette en conflit</span>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <h2>Jetons / fourchettes</h2>
+      <div id="tokens" class="sub">—</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="banner" id="deadlock">⚠ Interblocage probable : tout le monde a faim et personne ne mange depuis plusieurs secondes.</div>
+    <div class="kpis">
+      <div class="kpi" id="kViol"><div class="v" id="violations">0</div><div class="l">violations d'exclusion mutuelle</div></div>
+      <div class="kpi"><div class="v" id="meals">0</div><div class="l">repas au total</div></div>
+      <div class="kpi"><div class="v" id="jain">1.00</div><div class="l">équité (indice de Jain)</div></div>
+      <div class="kpi"><div class="v" id="ooo">0</div><div class="l">événements arrivés dans le désordre</div></div>
+    </div>
+
+    <div class="panel">
+      <h2>Philosophes</h2>
+      <table>
+        <thead><tr><th>Id</th><th>État</th><th>Fourchettes</th><th>Repas</th><th>Attente moy.</th><th>Attente max</th><th>Attend depuis</th><th>Lamport</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div id="violList" style="margin-top:8px"></div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <h2>Historique reconstruit (tri par horloge de Lamport)</h2>
+        <div class="history" id="history"></div>
+      </div>
+      <div class="panel">
+        <h2>Master–Worker sur un graphe (section 5)</h2>
+        <div class="graph-actions">
+          <button onclick="graph('degree', {nodes: 100000, edges: 500000})">Degrés — 100 000 nœuds</button>
+          <button onclick="graph('reach', {nodes: 100000, edges: 150000, source: 0, target: 99999})">Accessibilité 0 → 99 999</button>
+          <button onclick="graph('benchmark', {sizes: '10000,100000,400000', workers: '0,1,2,4'})">Benchmark</button>
+        </div>
+        <div class="graph-actions">
+          <span class="sub" style="align-self:center">Panne sur le Worker</span>
+          <select id="faultTarget"><option>1</option><option selected>2</option><option>3</option><option>4</option></select>
+          <button onclick="fault({down: true})">en panne</button>
+          <button onclick="fault({delayMs: 5000})">lent (5 s)</button>
+          <button onclick="fault({})">normal</button>
+        </div>
+        <pre id="graphOut">Cliquez sur un calcul. Le philosophe 0 est le Master, les autres sont les Workers.</pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const MODES = [
+  ['SPOILED', '1 · Gâtés', 'rien de partagé'],
+  ['NAIVE', '2 · Superviseur naïf', 'une fourchette à la fois'],
+  ['PAIR_UNSAFE', '3.1 · Paire sans verrou', 'course entre threads'],
+  ['PAIR_LOCKED', '3.2 · Paire avec verrou', 'section critique'],
+  ['TOKEN', '3.3 · Jetons distribués', 'sans superviseur'],
+  ['ZOOKEEPER', '3.4 · ZooKeeper', 'verrous distribués'],
+];
+let state = null, tokens = null;
+
+let renderedMode;
+function renderModes(current) {
+  if (current === renderedMode) return;   // ne redessine que si le mode a changé (sinon les clics se perdent)
+  renderedMode = current;
+  document.getElementById('modes').innerHTML = MODES.map(([m, label, hint]) =>
+    `<button class="${m === current ? 'active' : ''}" onclick="setMode('${m}')">${label}<small>${hint}</small></button>`).join('');
+}
+
+async function setMode(m) {
+  await fetch('/api/mode?mode=' + m, {method: 'POST'});
+  tokens = null;
+  refresh();
+}
+
+function fmt(ms) { return ms >= 1000 ? (ms / 1000).toFixed(1) + ' s' : ms + ' ms'; }
+
+function renderTable(s) {
+  const n = s.philosopherCount, cx = 200, cy = 200, R = 140, Rf = 88;
+  const byId = Object.fromEntries(s.philosophers.map(p => [p.id, p]));
+  const conflicted = new Set();
+  const users = {};
+  s.philosophers.filter(p => p.state === 'EATING').forEach(p => p.forks.forEach(f => {
+    if (users[f] !== undefined) conflicted.add(f);
+    users[f] = p.id;
+  }));
+  const holder = {};
+  if (tokens && s.mode === 'TOKEN') {
+    for (let i = 0; i < n; i++) (tokens[i]?.strategy?.heldTokens || []).forEach(f => holder[f] = i);
+  }
+  if (tokens && tokens.supervisor && tokens.supervisor.owners && ['NAIVE', 'PAIR_UNSAFE', 'PAIR_LOCKED'].includes(s.mode)) {
+    tokens.supervisor.owners.forEach((o, f) => { if (o >= 0) holder[f] = o; });
+  }
+  const angle = i => -Math.PI / 2 + 2 * Math.PI * i / n;
+  let svg = `<circle cx="${cx}" cy="${cy}" r="70" fill="#efece4" stroke="#e3e1da"/>`;
+  // Fourchette f entre P(f-1) et P(f) : P_i utilise F_i (gauche) et F_(i+1) (droite)
+  for (let f = 0; f < n; f++) {
+    const a = angle(f - 0.5), x = cx + Rf * Math.cos(a), y = cy + Rf * Math.sin(a);
+    const used = users[f] !== undefined, bad = conflicted.has(f);
+    const color = bad ? 'var(--bad)' : used ? 'var(--eat)' : '#9aa1ab';
+    if (used) {
+      s.philosophers.filter(p => p.state === 'EATING' && p.forks.includes(f)).forEach(p => {
+        const pa = angle(p.id);
+        svg += `<line x1="${x}" y1="${y}" x2="${cx + R * Math.cos(pa)}" y2="${cy + R * Math.sin(pa)}" stroke="${color}" stroke-width="2" opacity=".55"/>`;
+      });
+    }
+    svg += `<rect x="${x - 4}" y="${y - 14}" width="8" height="28" rx="3" fill="${color}" transform="rotate(${a * 180 / Math.PI + 90} ${x} ${y})"/>`;
+    svg += `<text x="${x}" y="${y + 28}" text-anchor="middle" font-size="11" fill="#6b7380">F${f}${holder[f] !== undefined ? ' · P' + holder[f] : ''}</text>`;
+  }
+  for (let i = 0; i < n; i++) {
+    const p = byId[i] || {state: 'STOPPED', meals: 0};
+    const a = angle(i), x = cx + R * Math.cos(a), y = cy + R * Math.sin(a);
+    const c = {THINKING: 'var(--think)', HUNGRY: 'var(--hungry)', EATING: 'var(--eat)'}[p.state] || '#bbb';
+    svg += `<circle cx="${x}" cy="${y}" r="30" fill="${c}"/>`;
+    svg += `<text x="${x}" y="${y - 2}" text-anchor="middle" font-size="15" font-weight="650" fill="#fff">P${i}</text>`;
+    svg += `<text x="${x}" y="${y + 14}" text-anchor="middle" font-size="11" fill="#fff">${p.meals} repas</text>`;
+  }
+  document.getElementById('table').innerHTML = svg;
+}
+
+function renderTokens(s) {
+  const el = document.getElementById('tokens');
+  if (!tokens) { el.textContent = '—'; return; }
+  if (s.mode === 'TOKEN') {
+    let html = '<table><thead><tr><th>Id</th><th>Jetons détenus</th><th>File des demandes (ts:P)</th><th>Envoyés</th><th>Retrans.</th></tr></thead><tbody>';
+    for (let i = 0; i < s.philosopherCount; i++) {
+      const st = tokens[i]?.strategy || {};
+      const q = (st.queue || []).map(r => `${r.ts}:P${r.philosopher}`).join(' ');
+      html += `<tr><td>P${i}</td><td>${(st.heldTokens || []).map(f => 'F' + f).join(' ') || '—'}</td><td>${q || '—'}</td><td>${st.tokensSent ?? '—'}</td><td>${st.retransmissions ?? '—'}</td></tr>`;
+    }
+    el.innerHTML = html + '</tbody></table>';
+  } else if (['NAIVE', 'PAIR_UNSAFE', 'PAIR_LOCKED'].includes(s.mode) && tokens.supervisor?.owners) {
+    el.innerHTML = 'Vu par le superviseur : ' + tokens.supervisor.owners.map((o, f) => `F${f} → ${o >= 0 ? 'P' + o : 'libre'}`).join(' · ')
+      + '<br><span class="sub">En mode naïf, le superviseur peut ne pas voir que deux philosophes ont la même fourchette (le second a écrasé le premier).</span>';
+  } else if (s.mode === 'ZOOKEEPER') {
+    el.innerHTML = 'Chaque fourchette est un verrou ZooKeeper <code>/diner/forks/F</code> (nœuds éphémères séquentiels, file FIFO).';
+  } else {
+    el.textContent = 'Aucune ressource partagée : chacun a ses propres couverts.';
+  }
+}
+
+function render(s) {
+  document.getElementById('modeLabel').textContent = `mode : ${s.mode ?? '—'} · époque ${s.epoch}`;
+  renderModes(s.mode);
+  document.getElementById('paceNormal').classList.toggle('active', s.pace !== 'fast');
+  document.getElementById('paceFast').classList.toggle('active', s.pace === 'fast');
+  const v = s.violations.length;
+  document.getElementById('violations').textContent = v;
+  document.getElementById('kViol').classList.toggle('bad', v > 0);
+  document.getElementById('meals').textContent = s.philosophers.reduce((a, p) => a + p.meals, 0);
+  document.getElementById('jain').textContent = s.jainFairness.toFixed(3);
+  document.getElementById('ooo').textContent = s.outOfOrderArrivals;
+  document.getElementById('deadlock').style.display = s.deadlockSuspected ? 'block' : 'none';
+  document.getElementById('rows').innerHTML = s.philosophers.map(p => `<tr>
+      <td>P${p.id}</td><td><span class="st ${p.state}">${{THINKING: 'pense', HUNGRY: 'a faim', EATING: 'mange'}[p.state] || p.state}</span></td>
+      <td>${p.forks.map(f => 'F' + f).join(', ') || '—'}</td><td>${p.meals}</td><td>${fmt(p.avgWaitMs)}</td><td>${fmt(p.maxWaitMs)}</td>
+      <td>${p.waitingForMs ? fmt(p.waitingForMs) : '—'}</td><td>${p.lastLamport}</td></tr>`).join('');
+  document.getElementById('violList').innerHTML = s.violations.slice(-4).reverse().map(x =>
+    `<div class="viol">✗ F${x.fork} utilisée en même temps par P${x.philosopherA} et P${x.philosopherB} (${new Date(x.wallTime).toLocaleTimeString()})</div>`).join('');
+  document.getElementById('history').innerHTML = s.history.slice().reverse().map(e =>
+    `<div>L=${String(e.lamport).padStart(4)}  P${e.philosopherId}  ${e.type.padEnd(6)} ${e.forks.length ? '[' + e.forks.map(f => 'F' + f).join(',') + ']' : ''}</div>`).join('');
+  renderTable(s);
+  renderTokens(s);
+}
+
+async function refresh() {
+  try {
+    state = await (await fetch('/api/state')).json();
+    render(state);
+  } catch (e) { /* moniteur en redémarrage */ }
+}
+async function refreshTokens() {
+  try { tokens = await (await fetch('/api/tokens')).json(); } catch (e) { tokens = null; }
+}
+
+async function pace(p) {
+  await fetch('/api/timing?preset=' + p, {method: 'POST'});
+  document.getElementById('paceNormal').classList.toggle('active', p === 'normal');
+  document.getElementById('paceFast').classList.toggle('active', p === 'fast');
+}
+
+async function graph(op, params) {
+  const out = document.getElementById('graphOut');
+  out.textContent = 'Calcul en cours…';
+  const r = await fetch(`/api/graph/${op}?` + new URLSearchParams(params), {method: 'POST'});
+  const j = await r.json();
+  if (op === 'benchmark' && Array.isArray(j)) {
+    out.textContent = 'nœuds     arcs      workers  distribué  séquentiel  accélération\n' + j.map(row =>
+      `${String(row.nodes).padEnd(9)} ${String(row.edges).padEnd(9)} ${String(row.workers).padEnd(8)} ${String(row.ms + ' ms').padEnd(10)} ${String(row.sequentialMs + ' ms').padEnd(11)} ×${row.speedup}`).join('\n');
+    return;
+  }
+  if (j.degrees === null) delete j.degrees;
+  out.textContent = JSON.stringify(j, null, 2);
+}
+
+async function fault(params) {
+  const id = document.getElementById('faultTarget').value;
+  const r = await fetch(`/api/fault/${id}?` + new URLSearchParams(params), {method: 'POST'});
+  document.getElementById('graphOut').textContent = `Worker P${id} : ` + JSON.stringify(await r.json());
+}
+
+renderModes(null);
+refresh(); refreshTokens();
+setInterval(refresh, 400);
+setInterval(refreshTokens, 1000);
+</script>
+</body>
+</html>

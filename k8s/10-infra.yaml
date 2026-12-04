@@ -1,0 +1,56 @@
+# Infrastructure : ZooKeeper (verrous distribués, section 3.4) et Kafka (événements asynchrones)
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: zookeeper, namespace: diner }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: zookeeper } }
+  template:
+    metadata: { labels: { app: zookeeper } }
+    spec:
+      containers:
+        - name: zookeeper
+          image: zookeeper:3.9
+          ports: [{ containerPort: 2181 }]
+          readinessProbe: { tcpSocket: { port: 2181 }, periodSeconds: 5 }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: zookeeper, namespace: diner }
+spec:
+  selector: { app: zookeeper }
+  ports: [{ port: 2181 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: kafka, namespace: diner }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: kafka } }
+  template:
+    metadata: { labels: { app: kafka } }
+    spec:
+      enableServiceLinks: false   # sinon Kubernetes injecte KAFKA_PORT=... qui perturbe l'image Kafka
+      containers:
+        - name: kafka
+          image: apache/kafka:3.9.1
+          ports: [{ containerPort: 9092 }]
+          env:
+            - { name: KAFKA_NODE_ID, value: "1" }
+            - { name: KAFKA_PROCESS_ROLES, value: "broker,controller" }
+            - { name: KAFKA_LISTENERS, value: "PLAINTEXT://:9092,CONTROLLER://:9093" }
+            - { name: KAFKA_ADVERTISED_LISTENERS, value: "PLAINTEXT://kafka:9092" }
+            - { name: KAFKA_CONTROLLER_LISTENER_NAMES, value: "CONTROLLER" }
+            - { name: KAFKA_LISTENER_SECURITY_PROTOCOL_MAP, value: "CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT" }
+            - { name: KAFKA_CONTROLLER_QUORUM_VOTERS, value: "1@localhost:9093" }
+            - { name: KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR, value: "1" }
+            - { name: KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR, value: "1" }
+            - { name: KAFKA_TRANSACTION_STATE_LOG_MIN_ISR, value: "1" }
+          readinessProbe: { tcpSocket: { port: 9092 }, periodSeconds: 5 }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: kafka, namespace: diner }
+spec:
+  selector: { app: kafka }
+  ports: [{ port: 9092 }]

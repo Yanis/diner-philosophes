@@ -1,0 +1,15 @@
+# Supervision : Prometheus interroge /actuator/prometheus de chaque service toutes les 5 s.
+global:
+  scrape_interval: 5s
+scrape_configs:
+  - job_name: diner
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets:
+          - monitor:8080
+          - supervisor:8080
+          - philosopher-0:8080
+          - philosopher-1:8080
+          - philosopher-2:8080
+          - philosopher-3:8080
+          - philosopher-4:8080

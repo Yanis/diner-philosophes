@@ -1,0 +1,102 @@
+# Chaîne CI/CD :
+#   1. test    : compilation + tous les tests (unitaires, intégration, concurrence, résilience)
+#   2. images  : construction des 3 images Docker (publiées sur GHCR pour la branche main)
+#   3. deploy  : déploiement dans un VRAI cluster Kubernetes éphémère (kind) + test de fumée
+name: CI-CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Compilation et tests
+        run: ./mvnw -B verify
+      - name: Rapports de tests
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapports-de-tests
+          path: "**/target/surefire-reports/"
+
+  images:
+    needs: test
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        module: [monitor-service, supervisor-service, philosopher-service]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Connexion à GitHub Container Registry
+        if: github.ref == 'refs/heads/main'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Construction (et publication sur main)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          build-args: MODULE=${{ matrix.module }}
+          push: ${{ github.ref == 'refs/heads/main' }}
+          tags: ghcr.io/${{ github.repository_owner }}/${{ matrix.module }}:${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.module }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.module }}
+
+  deploy-kind:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cluster Kubernetes éphémère
+        uses: helm/kind-action@v1
+        with:
+          cluster_name: diner
+      - name: Construction des images et chargement dans kind
+        run: |
+          for m in monitor-service supervisor-service philosopher-service; do
+            docker build --build-arg MODULE=$m -t diner/$m:latest .
+            kind load docker-image diner/$m:latest --name diner
+          done
+      - name: Déploiement
+        run: |
+          kubectl apply -f k8s/00-namespace.yaml
+          kubectl apply -f k8s/
+          kubectl -n diner rollout status deployment/kafka --timeout=300s
+          kubectl -n diner rollout status deployment/monitor --timeout=300s
+          kubectl -n diner rollout status statefulset/philosopher --timeout=300s
+      - name: Test de fumée (mode jetons, aucune violation)
+        run: |
+          kubectl -n diner port-forward svc/monitor 8080:8080 &
+          sleep 5
+          curl -sf -X POST "localhost:8080/api/timing?preset=fast"
+          curl -sf -X POST "localhost:8080/api/mode?mode=TOKEN"
+          sleep 30
+          curl -sf localhost:8080/api/state > state.json
+          python3 - <<'PY'
+          import json
+          s = json.load(open("state.json"))
+          meals = [p["meals"] for p in s["philosophers"]]
+          print("repas :", meals, "violations :", len(s["violations"]))
+          assert len(s["violations"]) == 0, "violation d'exclusion mutuelle"
+          assert len(meals) == 5 and min(meals) > 0, "un philosophe n'a pas mangé"
+          PY
+      - name: Journaux en cas d'échec
+        if: failure()
+        run: kubectl -n diner logs -l app=philosopher --tail=50 --prefix
